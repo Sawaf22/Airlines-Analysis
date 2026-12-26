@@ -108,26 +108,28 @@
 | العنصر | X | Y | W | H |
 |---|---:|---:|---:|---:|
 | Home button | 1146 | 20 | 108 | 30 |
-| Button Charts | 916 | 20 | 108 | 30 |
-| Button Tables | 1030 | 20 | 108 | 30 |
+| Button Charts | 802 | 20 | 108 | 30 |
+| Button Tables | 916 | 20 | 108 | 30 |
+| Button Influencers | 1030 | 20 | 108 | 30 |
 | Slicer Cabin class | 177 | 79 | 170 | 32 |
 | Slicer Review year | 494 | 79 | 300 | 40 |
 | Card Avg rating before 2020 | 30 | 148 | 602 | 32 |
 | Card Avg rating 2020 and later | 650 | 148 | 602 | 32 |
-| V12 Satisfaction bands by cabin | 26 | 224 | 402 | 224 |
-| V13 Category scores with n | 439 | 224 | 402 | 224 |
-| V14 Heat matrix: category × cabin | 852 | 224 | 402 | 224 |
-| V15 Radar comparison | 26 | 490 | 402 | 224 |
-| V16 Word cloud | 439 | 490 | 402 | 224 |
-| V17 Key Influencers | 852 | 490 | 402 | 224 |
+| V12 | 26 | 224 | 402 | 224 |
+| V13 | 439 | 224 | 402 | 224 |
+| V14 | 852 | 224 | 402 | 224 |
+| V15 Radar | 26 | 486 | 604 | 230 |
+| V16 Dissatisfied | 650 | 486 | 300 | 230 |
+| V16 Satisfied | 954 | 486 | 300 | 230 |
 
-## Reviews Analysis - Tables (صفحة مخفية، خلفيتها P05b)
+## Reviews Analysis - Tables (مخفية، خلفيتها P05b)
 
 | العنصر | X | Y | W | H |
 |---|---:|---:|---:|---:|
 | Home button | 1146 | 20 | 108 | 30 |
-| Button Charts | 916 | 20 | 108 | 30 |
-| Button Tables | 1030 | 20 | 108 | 30 |
+| Button Charts | 802 | 20 | 108 | 30 |
+| Button Tables | 916 | 20 | 108 | 30 |
+| Button Influencers | 1030 | 20 | 108 | 30 |
 | Slicer Cabin class | 177 | 79 | 170 | 32 |
 | Slicer Review year | 494 | 79 | 300 | 40 |
 | Card Avg rating before 2020 | 30 | 148 | 602 | 32 |
@@ -135,6 +137,18 @@
 | By year | 32 | 226 | 592 | 262 |
 | By category | 656 | 226 | 592 | 262 |
 | By cabin class | 32 | 534 | 1216 | 178 |
+
+## Reviews Analysis - Influencers (مخفية، خلفيتها P05c)
+
+| العنصر | X | Y | W | H |
+|---|---:|---:|---:|---:|
+| Home button | 1146 | 20 | 108 | 30 |
+| Button Charts | 802 | 20 | 108 | 30 |
+| Button Tables | 916 | 20 | 108 | 30 |
+| Button Influencers | 1030 | 20 | 108 | 30 |
+| Slicer Cabin class | 177 | 79 | 170 | 32 |
+| Slicer Review year | 494 | 79 | 300 | 40 |
+| V17 Key Influencers | 32 | 156 | 1216 | 552 |
 
 ## Safety Analysis (P06)
 
