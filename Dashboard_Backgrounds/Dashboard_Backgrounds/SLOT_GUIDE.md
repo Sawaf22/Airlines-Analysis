@@ -98,27 +98,43 @@
 | Home button | 1146 | 20 | 108 | 30 |
 | Slicer Min reviews | 180 | 79 | 170 | 32 |
 | Card Min Reviews Caption | 720 | 18 | 420 | 30 |
-| Top 8 home countries by routes | 24 | 144 | 760 | 574 |
-| V11 Routes vs rating by home country | 792 | 144 | 464 | 574 |
+| Top 8 home countries by routes | 26 | 150 | 612 | 320 |
+| All countries table (measures only) | 154 | 478 | 484 | 72 |
+| Text: All countries | 28 | 511 | 124 | 34 |
+| V11 Routes vs rating by home country | 648 | 144 | 608 | 574 |
 
-## Reviews Analysis (P05)
+## Reviews Analysis (P05) · الشارتات
 
 | العنصر | X | Y | W | H |
 |---|---:|---:|---:|---:|
 | Home button | 1146 | 20 | 108 | 30 |
+| Button Charts | 916 | 20 | 108 | 30 |
+| Button Tables | 1030 | 20 | 108 | 30 |
 | Slicer Cabin class | 177 | 79 | 170 | 32 |
-| Slicer Review year | 494 | 79 | 170 | 32 |
-| Card Avg rating before 2020 | 30 | 140 | 602 | 44 |
-| Card Avg rating 2020 and later | 650 | 140 | 602 | 44 |
-| V12 Satisfaction bands by cabin | 24 | 214 | 360 | 152 |
-| V13 Category scores with n | 392 | 214 | 360 | 152 |
-| V14 Heat matrix: category × cabin | 760 | 214 | 496 | 152 |
-| V17 Key Influencers | 24 | 394 | 560 | 324 |
-| V15 Radar comparison | 592 | 394 | 328 | 152 |
-| V16 Word cloud | 928 | 394 | 328 | 152 |
-| By year | 592 | 574 | 204 | 144 |
-| By category (n, avg score) | 804 | 574 | 228 | 144 |
-| By cabin class | 1040 | 574 | 216 | 144 |
+| Slicer Review year | 494 | 79 | 300 | 40 |
+| Card Avg rating before 2020 | 30 | 148 | 602 | 32 |
+| Card Avg rating 2020 and later | 650 | 148 | 602 | 32 |
+| V12 Satisfaction bands by cabin | 26 | 224 | 402 | 224 |
+| V13 Category scores with n | 439 | 224 | 402 | 224 |
+| V14 Heat matrix: category × cabin | 852 | 224 | 402 | 224 |
+| V15 Radar comparison | 26 | 490 | 402 | 224 |
+| V16 Word cloud | 439 | 490 | 402 | 224 |
+| V17 Key Influencers | 852 | 490 | 402 | 224 |
+
+## Reviews Analysis - Tables (صفحة مخفية، خلفيتها P05b)
+
+| العنصر | X | Y | W | H |
+|---|---:|---:|---:|---:|
+| Home button | 1146 | 20 | 108 | 30 |
+| Button Charts | 916 | 20 | 108 | 30 |
+| Button Tables | 1030 | 20 | 108 | 30 |
+| Slicer Cabin class | 177 | 79 | 170 | 32 |
+| Slicer Review year | 494 | 79 | 300 | 40 |
+| Card Avg rating before 2020 | 30 | 148 | 602 | 32 |
+| Card Avg rating 2020 and later | 650 | 148 | 602 | 32 |
+| By year | 32 | 226 | 592 | 262 |
+| By category | 656 | 226 | 592 | 262 |
+| By cabin class | 32 | 534 | 1216 | 178 |
 
 ## Safety Analysis (P06)
 

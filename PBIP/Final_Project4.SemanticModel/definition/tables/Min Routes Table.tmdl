@@ -1,0 +1,18 @@
+table 'Min Routes Table'
+	lineageTag: 58816196-fdb6-49d8-8f3f-3388fcafbeae
+
+	column Value
+		formatString: 0
+		lineageTag: 34efacd3-2ae9-4e1e-bcdc-14583e779714
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Min Routes Table' = calculated
+		mode: import
+		source = GENERATESERIES ( 0, 500, 50 )
+
+	annotation PBI_Id = 8eb9e9462b8f432bb2407783d7b744f1
+

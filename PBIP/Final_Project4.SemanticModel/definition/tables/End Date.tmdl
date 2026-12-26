@@ -1,0 +1,20 @@
+table 'End Date'
+	lineageTag: 4dcb9944-7ce8-44b7-8df2-95ca5cbd79e5
+
+	column Date
+		formatString: Short Date
+		lineageTag: 49c9448c-7f97-4822-9d4e-e224e1d6874e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'End Date' = calculated
+		mode: import
+		source =
+				
+				FILTER ( CALENDAR ( DATE(2002,1,1), DATE(2025,11,1) ), DAY ( [Date] ) = 1 )
+
+	annotation PBI_Id = 57ead52858c9441fbca53acf4c656629
+

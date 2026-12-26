@@ -1,0 +1,110 @@
+table Safety_Summary
+	lineageTag: 9483a1e8-dea9-4718-bc1e-ff5d52a4534a
+
+	column airline_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b8a48f20-5c0d-4b38-bb96-ca7f42babed4
+		summarizeBy: none
+		sourceColumn: airline_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline_clean_name
+		dataType: string
+		lineageTag: d2752e3b-73e8-4140-97af-0e770e0beeda
+		summarizeBy: none
+		sourceColumn: airline_clean_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column accidents_n
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f5bd0a2-cba2-45ab-8aaf-be1bd86e76d2
+		summarizeBy: sum
+		sourceColumn: accidents_n
+
+		annotation SummarizationSetBy = Automatic
+
+	column fatal_accidents_n
+		dataType: int64
+		formatString: 0
+		lineageTag: f5c9df1c-5346-4770-886d-dbd45cb96ad8
+		summarizeBy: sum
+		sourceColumn: fatal_accidents_n
+
+		annotation SummarizationSetBy = Automatic
+
+	column fatalities_total
+		dataType: int64
+		formatString: 0
+		lineageTag: 32558683-a436-469b-ad92-c2ccb3c96e58
+		summarizeBy: sum
+		sourceColumn: fatalities_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_fatalities_single_event
+		dataType: int64
+		formatString: 0
+		lineageTag: fb11af84-7644-4c7e-aaa1-c69c26c8fba2
+		summarizeBy: sum
+		sourceColumn: max_fatalities_single_event
+
+		annotation SummarizationSetBy = Automatic
+
+	column hull_losses_n
+		dataType: int64
+		formatString: 0
+		lineageTag: 113408a3-8294-4db2-a974-fe9c3041633c
+		summarizeBy: sum
+		sourceColumn: hull_losses_n
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_accident_year
+		dataType: int64
+		formatString: 0
+		lineageTag: eed67be8-7ad5-441a-b2f7-b14930777296
+		summarizeBy: sum
+		sourceColumn: first_accident_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_accident_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 325fc279-eebc-4b1c-9e56-4b7b405588c1
+		summarizeBy: sum
+		sourceColumn: last_accident_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column fatal_share_pct
+		dataType: double
+		lineageTag: 9b09cd3b-4497-4b2b-9e9c-8044212fa49e
+		summarizeBy: sum
+		sourceColumn: fatal_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Safety_Summary = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\UG\Desktop\Graduation Project Cycle_6\Data Source\airline_safety_summary.xlsx"), null, true),
+				    airline_safety_summary.csv_Sheet = Source{[Item="airline_safety_summary.csv",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(airline_safety_summary.csv_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"airline_id", Int64.Type}, {"airline_clean_name", type text}, {"accidents_n", Int64.Type}, {"fatal_accidents_n", Int64.Type}, {"fatalities_total", Int64.Type}, {"max_fatalities_single_event", Int64.Type}, {"hull_losses_n", Int64.Type}, {"first_accident_year", Int64.Type}, {"last_accident_year", Int64.Type}, {"fatal_share_pct", type number}})
+				in
+				    #"Changed Type"
+
+	changedProperty = Name
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

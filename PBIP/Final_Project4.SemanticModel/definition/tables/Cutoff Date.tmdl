@@ -1,0 +1,20 @@
+table 'Cutoff Date'
+	lineageTag: f57e3e4a-e832-4b2c-8a47-2b905bb7ead5
+
+	column Date
+		formatString: Short Date
+		lineageTag: 9faccef2-df83-4531-af81-2a4ea3719831
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Cutoff Date' = calculated
+		mode: import
+		source =
+				
+				FILTER ( CALENDAR ( DATE(2002,1,1), DATE(2025,11,1) ), DAY ( [Date] ) = 1 )
+
+	annotation PBI_Id = 7a23f2137a094908a176c20a712f40c5
+

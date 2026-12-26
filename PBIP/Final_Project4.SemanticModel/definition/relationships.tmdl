@@ -1,0 +1,51 @@
+relationship 0b9d995d-da15-836e-c175-b0a4158e9d62
+	fromColumn: Fact_Routes.airline_id
+	toColumn: Dim_Airlines.airline_id
+
+relationship 594a3866-6b6b-15cf-9ff9-1427353729ee
+	fromColumn: Fact_Accidents.airline_id
+	toColumn: Dim_Airlines.airline_id
+
+relationship 4eaa03bf-3faa-1dff-81e9-c27e05def0e0
+	fromColumn: Fact_Reviews.airline_id
+	toColumn: Dim_Airlines.airline_id
+
+relationship a404e797-167e-a679-cfb3-88d936a14128
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Dim_Airlines.airline_id
+	toColumn: Safety_Summary.airline_id
+
+relationship 92183eb6-6cdb-7f8c-ad91-74b1ecc3cccf
+	fromColumn: Fact_Reviews.date_published
+	toColumn: Dim_Date.Date
+
+relationship 097f5a85-05a7-15ad-73e2-723a3308e345
+	fromColumn: Fact_Accidents.year
+	toColumn: Dim_Year.Year
+
+relationship 68303f65-f9be-27e5-a3f6-a2227d326bbc
+	fromColumn: Fact_Routes.origin_iata
+	toColumn: Dim_Airport.iata
+
+relationship a4a0efb1-6a14-ab36-ac5e-08beb07cc52b
+	isActive: false
+	fromColumn: Fact_Routes.dest_iata
+	toColumn: Dim_Airport.iata
+
+relationship fb7746c5-6ea7-0ea7-86b6-d545a55e4480
+	fromColumn: Bridge_Route_Equipment.route_id
+	toColumn: Fact_Routes.route_id
+
+relationship 8fb77501-84c6-8cd5-ddae-bfd48cb96a1e
+	fromColumn: Bridge_Route_Equipment.equipment
+	toColumn: Dim_Aircraft.aircraft_code
+
+relationship 4269586c-1ade-c25a-0763-df32148c6df6
+	fromColumn: Fact_ReviewScores.review_id
+	toColumn: Fact_Reviews.review_id
+
+relationship AutoDetected_de8477a9-6b98-4e2c-9c5b-03628c686ef6
+	fromColumn: Review_Words.review_id
+	toColumn: Fact_Reviews.review_id
+

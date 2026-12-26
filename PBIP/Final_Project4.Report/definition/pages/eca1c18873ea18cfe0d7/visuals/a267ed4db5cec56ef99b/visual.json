@@ -1,0 +1,209 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "a267ed4db5cec56ef99b",
+  "position": {
+    "x": 9.6055210305030236,
+    "y": 0,
+    "z": 0,
+    "height": 336.19323606760582,
+    "width": 1270.6732106065429,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Check Airlines"
+                }
+              },
+              "queryRef": "_Measures.Check Airlines",
+              "nativeQueryRef": "Check Airlines"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Check Routes"
+                }
+              },
+              "queryRef": "_Measures.Check Routes",
+              "nativeQueryRef": "Check Routes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Check Reviews"
+                }
+              },
+              "queryRef": "_Measures.Check Reviews",
+              "nativeQueryRef": "Check Reviews"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Check Accidents"
+                }
+              },
+              "queryRef": "_Measures.Check Accidents",
+              "nativeQueryRef": "Check Accidents"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Check Fatal Accidents"
+                }
+              },
+              "queryRef": "_Measures.Check Fatal Accidents",
+              "nativeQueryRef": "Check Fatal Accidents"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Check Fatalities"
+                }
+              },
+              "queryRef": "_Measures.Check Fatalities",
+              "nativeQueryRef": "Check Fatalities"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Check Hull Losses"
+                }
+              },
+              "queryRef": "_Measures.Check Hull Losses",
+              "nativeQueryRef": "Check Hull Losses"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Check Status Split"
+                }
+              },
+              "queryRef": "_Measures.Check Status Split",
+              "nativeQueryRef": "Check Status Split"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Validation Errors"
+                }
+              },
+              "queryRef": "_Measures.Validation Errors",
+              "nativeQueryRef": "Validation Errors"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Old + New Check"
+                }
+              },
+              "queryRef": "_Measures.Old + New Check",
+              "nativeQueryRef": "Old + New Check"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Check Airline Stats"
+                }
+              },
+              "queryRef": "_Measures.Check Airline Stats",
+              "nativeQueryRef": "Check Airline Stats"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Distance Band Check"
+                }
+              },
+              "queryRef": "_Measures.Distance Band Check",
+              "nativeQueryRef": "Distance Band Check"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Check Airlines"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,26 @@
+table 'Lens Helper'
+	lineageTag: f04c17ea-0e6d-4cbf-80e8-31edbd1eea23
+
+	column Lens
+		lineageTag: f78a7cef-7171-4d8f-9c47-f961fd702158
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Lens]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sort
+		formatString: 0
+		lineageTag: 92a31ad1-ca40-4834-b0f6-a5c987d22585
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Lens Helper' = calculated
+		mode: import
+		source = DATATABLE ( "Lens", STRING, "Sort", INTEGER, { { "Airlines", 1 }, { "Routes", 2 }, { "Matched Reviews", 3 }, { "Accidents", 4 }, { "Fatalities", 5 } } )
+
+	annotation PBI_Id = aea84e0cdbaa4f70a1481c95013c483e
+
