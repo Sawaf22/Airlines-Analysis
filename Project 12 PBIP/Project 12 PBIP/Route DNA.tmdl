@@ -1,0 +1,59 @@
+table 'Route DNA'
+	lineageTag: 1a932174-4556-4f57-b718-af440c559e63
+
+	measure 'Route DNA %' =
+			
+			SWITCH ( SELECTEDVALUE ( 'Route DNA'[Segment] ),
+			    "Domestic", [Domestic %],
+			    "International", [International %],
+			    "Operated", 1 - [Codeshare %],
+			    "Codeshare", [Codeshare %],
+			    "Non-stop", [Non-stop %],
+			    "With stops", 1 - [Non-stop %] )
+		lineageTag: 6ababb64-18df-4a29-b4d5-0c9a33272efc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Bar
+		lineageTag: 9cb52da6-76e3-4541-b454-6ad7d7ab367e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Bar]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Bar Sort'
+		formatString: 0
+		lineageTag: 3470b42f-b099-4e6f-99d9-4394489194b2
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Bar Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		lineageTag: a78ea344-c92a-4f1d-8924-6b9c53dd715c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Segment]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Route DNA' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Bar", STRING, "Bar Sort", INTEGER, "Segment", STRING,
+				    {
+				        { "International vs domestic", 1, "Domestic" },
+				        { "International vs domestic", 1, "International" },
+				        { "Codeshare", 2, "Operated" },
+				        { "Codeshare", 2, "Codeshare" },
+				        { "Stops", 3, "Non-stop" },
+				        { "Stops", 3, "With stops" }
+				    }
+				)
+
+	annotation PBI_Id = 7758ace1f0504703984ebac6410350a0
+

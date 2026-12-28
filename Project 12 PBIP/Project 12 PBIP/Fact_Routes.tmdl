@@ -1,0 +1,187 @@
+table Fact_Routes
+	lineageTag: dbba917a-dd9e-42d3-8586-e42eed1f767d
+
+	column airline_id
+		dataType: int64
+		formatString: 0
+		lineageTag: a61aaa35-aa2a-4052-b3dc-1d35b546791e
+		summarizeBy: none
+		sourceColumn: airline_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column airline
+		dataType: string
+		lineageTag: 62868647-1da2-4826-9039-a90490b8ac2a
+		summarizeBy: none
+		sourceColumn: airline
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_iata
+		dataType: string
+		lineageTag: 10845f28-a222-4777-b41d-6f17761c93f6
+		summarizeBy: none
+		sourceColumn: origin_iata
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_city
+		dataType: string
+		lineageTag: 3a0c3294-c85d-4903-987f-657edd1e8272
+		summarizeBy: none
+		sourceColumn: origin_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_country
+		dataType: string
+		lineageTag: 98d74ea3-cc00-4e7a-8ef9-50d7c220740e
+		summarizeBy: none
+		sourceColumn: origin_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column dest_iata
+		dataType: string
+		lineageTag: 26f10f02-156d-4e24-944d-ae6af3f309db
+		summarizeBy: none
+		sourceColumn: dest_iata
+
+		annotation SummarizationSetBy = Automatic
+
+	column dest_city
+		dataType: string
+		lineageTag: 6dbdbe60-fadc-4616-a759-e5abec5fbf71
+		summarizeBy: none
+		sourceColumn: dest_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column dest_country
+		dataType: string
+		lineageTag: bc95bc87-2e47-4fd9-b49f-323d9bfed9f1
+		summarizeBy: none
+		sourceColumn: dest_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_km
+		dataType: int64
+		formatString: 0
+		lineageTag: 13df3a7a-0ab1-449d-94f5-362f393a2f2a
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_international
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f13d0bce-9b21-4c5c-a25b-b3572cbd67af
+		summarizeBy: none
+		sourceColumn: is_international
+
+		annotation SummarizationSetBy = Automatic
+
+	column codeshare
+		dataType: string
+		lineageTag: c81d642f-e598-484e-acd1-9c8f6f96e880
+		summarizeBy: none
+		sourceColumn: codeshare
+
+		annotation SummarizationSetBy = Automatic
+
+	column stops
+		dataType: int64
+		formatString: 0
+		lineageTag: b3f4e970-480b-4dec-926f-4dc927fdb613
+		summarizeBy: sum
+		sourceColumn: stops
+
+		annotation SummarizationSetBy = Automatic
+
+	column equipment
+		dataType: string
+		lineageTag: 70608998-f766-49d4-8382-d12c278b4df7
+		summarizeBy: none
+		sourceColumn: equipment
+
+		annotation SummarizationSetBy = Automatic
+
+	column route_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a5f03f3-d342-4bc5-8862-54927e8079f7
+		summarizeBy: none
+		sourceColumn: route_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_band =
+			SWITCH(TRUE() ,
+			    ISBLANK(Fact_Routes[distance_km]) , "No distance"  ,
+			    Fact_Routes[distance_km] < 500 , "<500" ,
+			    Fact_Routes[distance_km] >= 500 && Fact_Routes[distance_km] < 1500, "500-1,500",
+			    Fact_Routes[distance_km] >= 1500  && Fact_Routes[distance_km] < 3000, "1,500-3,000",
+			    Fact_Routes[distance_km] >= 3000 && Fact_Routes[distance_km] < 6000, "3,000-6,000",
+			    Fact_Routes[distance_km] >= 6000 , "6,000+")
+		lineageTag: 49d9672b-2495-4377-b5a9-238ea67022a2
+		summarizeBy: none
+		sortByColumn: distance_band_sort
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_band_sort =
+			SWITCH(TRUE() ,
+			    ISBLANK(Fact_Routes[distance_km]) , 6,
+			    Fact_Routes[distance_km] < 500 , 1,
+			    Fact_Routes[distance_km] >= 500 && Fact_Routes[distance_km] < 1500 , 2,
+			    Fact_Routes[distance_km] >= 1500 && Fact_Routes[distance_km] < 3000 , 3,
+			    Fact_Routes[distance_km] >= 3000 && Fact_Routes[distance_km] < 6000, 4,
+			    Fact_Routes[distance_km] >= 6000 , 5)
+		formatString: 0
+		lineageTag: bce1fdfd-345e-4977-a81f-d94698d31ad4
+		summarizeBy: sum
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Pair Key' =
+			
+			IF (
+			    Fact_Routes[origin_iata] < Fact_Routes[dest_iata],
+			    Fact_Routes[origin_iata] & "-" & Fact_Routes[dest_iata],
+			    Fact_Routes[dest_iata] & "-" & Fact_Routes[origin_iata]
+			)
+		lineageTag: bbd37367-6df8-47e1-82d4-d9b6ad5d13e3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Aircraft Count' = COUNTROWS ( RELATEDTABLE ( Bridge_Route_Equipment ) )
+		dataType: int64
+		formatString: 0
+		lineageTag: ee9297e4-b8e6-48a6-aeb9-6763f2c0f167
+		summarizeBy: none
+
+	partition Fact_Routes = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\UG\Desktop\Graduation Project Cycle_6\Data Source\routes_enriched.xlsx"), null, true),
+				    routes_enriched.csv_Sheet = Source{[Item="routes_enriched.csv",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(routes_enriched.csv_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"airline_id", Int64.Type}, {"airline", type text}, {"origin_iata", type text}, {"origin_city", type text}, {"origin_country", type text}, {"dest_iata", type text}, {"dest_city", type text}, {"dest_country", type text}, {"distance_km", Int64.Type}, {"is_international", type logical}, {"codeshare", type text}, {"stops", Int64.Type}, {"equipment", type text}}),
+				    #"Added Index" = Table.AddIndexColumn(#"Changed Type", "Index", 1, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Index", "route_id"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
