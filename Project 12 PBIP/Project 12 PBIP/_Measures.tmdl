@@ -1,0 +1,1615 @@
+table _Measures
+	lineageTag: 4a0d246d-2e1d-44c7-a11e-5e7c857d3f87
+
+	measure Airlines = COUNTROWS ( Dim_Airlines )
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: 678268c7-1d58-4fb0-8824-ac90cc39f069
+
+	measure 'Active Airlines' = CALCULATE ( [Airlines], Dim_Airlines[status] = "Active" )
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: 2f57ef2f-8e78-4d66-ba2d-30eff349a6be
+
+	measure 'Defunct Airlines' = CALCULATE ( [Airlines], Dim_Airlines[status] = "Defunct" )
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: b7c34618-4ff1-4d30-b12c-ff7a16d47916
+
+	measure 'Active %' = DIVIDE ( [Active Airlines], [Airlines], 0 )
+		formatString: 0.0%
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: 6cdf5764-cfe4-4e74-9651-2ae74fc2d654
+
+	measure 'Defunct %' = DIVIDE ( [Defunct Airlines], [Airlines], 0 )
+		formatString: 0.0%
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: 18c3ead1-8945-41bb-8c20-9d512745d0de
+
+	measure 'Airlines with Routes' = DISTINCTCOUNT ( Fact_Routes[airline_id] )
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: 978eaaa9-0240-4616-9ff8-de3a03366f23
+
+	measure 'Airlines with Matched Reviews' = ```
+			
+			    CALCULATE ( DISTINCTCOUNT ( Fact_Reviews[airline_id] ), Fact_Reviews[airline_id] <> 0 )
+			```
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: ad8c1461-5aed-432a-b21e-ad3cee591e31
+
+	measure 'Airlines with Safety Record' = DISTINCTCOUNT ( Safety_Summary[airline_id] )
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: af5e1723-d794-4bc3-81b5-242f1cad8ca8
+
+	measure 'Airlines with Routes and Reviews' = ```
+			
+			    CALCULATE ( COUNTROWS ( Dim_Airlines ),
+			        FILTER ( Dim_Airlines, [Airlines with Routes] > 0 && [Airlines with Matched Reviews] > 0 ) )
+			```
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: 38033f4f-df34-44bc-8835-96c109299521
+
+	measure 'Airlines with All Three' = ```
+			
+			    CALCULATE ( COUNTROWS ( Dim_Airlines ),
+			        FILTER ( Dim_Airlines, [Airlines with Routes] > 0 && [Airlines with Matched Reviews] > 0 && [Airlines with Safety Record] > 0 ) )
+			
+			```
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: ef1afcbd-6f04-4255-ae15-67a66edbcd87
+
+	measure 'All Three % of Route Airlines' = DIVIDE ( [Airlines with All Three], [Airlines with Routes], 0 )
+		formatString: 0.0%
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: 98df1f9a-a1aa-4f70-b74c-9afac7697f0d
+
+	measure 'Airlines Missing Start Year' = COUNTBLANK ( Dim_Airlines[start_year] )
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: ed41faec-ab5b-4880-a5d3-f486d8854005
+
+	measure 'Airlines with Fleet Data' = COUNT ( Dim_Airlines[fleet_size] )
+		formatString: #,0
+		displayFolder: 01 Airline counts and lens coverage
+		lineageTag: ae92e098-346d-4955-8cf3-817c1c5eab9d
+
+	measure 'Total Routes' = COUNTROWS(Fact_Routes)
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: acae1e51-e8f7-4ba8-a016-5798ce289f7e
+
+	measure 'Routes (Airlines Table)' = SUM(Dim_Airlines[routes_n])
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 6a22e44c-f72e-4c42-b941-8380160d9195
+
+	measure 'Routes Reconciliation' = [Total Routes] - [Routes (Airlines Table)]
+		formatString: #,0;-#,0;0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: eb66e3cf-f00c-4573-bf29-cdeea78bcd03
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Airports Served' = COUNTROWS(DISTINCT(UNION(DISTINCT(Fact_Routes[origin_iata]) , DISTINCT(Fact_Routes[dest_iata]))))
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 04590d29-4c5f-4ff1-8c41-3fb5b474e855
+
+	measure 'Countries Served' = COUNTROWS(FILTER(DISTINCT(UNION(DISTINCT(Fact_Routes[origin_country]) , DISTINCT(Fact_Routes[dest_country]))), NOT ISBLANK(Fact_Routes[origin_country])))
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: a9abd354-bc93-4a4c-8790-d34ed82eaefa
+
+	measure 'International Routes' = COUNTROWS(FILTER(Fact_Routes, Fact_Routes[is_international] = TRUE()))
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 9ae995c2-a804-4169-92be-e311371b19ca
+
+	measure 'Domestic Routes' = COUNTROWS(FILTER(Fact_Routes, Fact_Routes[is_international] == FALSE()))
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: a743e3db-e26d-4514-b80a-068808662532
+
+	measure 'Routes with Flag' = [Total Routes] - [Routes without Flag]
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 15dc5656-6e9d-4b68-be17-424dd44bbcb7
+
+	measure 'Routes without Flag' = COUNTROWS(FILTER(Fact_Routes, ISBLANK(Fact_Routes[is_international])))
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 376bb73a-34fb-4852-b828-04bebf2d36ea
+
+	measure 'International %' = DIVIDE([International Routes], [Routes with Flag],0)
+		formatString: 0.0%
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 46fe5505-e0bf-41ad-9fd2-e0c39494295a
+
+	measure 'Domestic %' = DIVIDE([Domestic Routes],[Routes with Flag],0)
+		formatString: 0.0%
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 524ac851-3cc9-444e-a4b8-174510453865
+
+	measure 'Avg Route Distance (km)' = AVERAGE(Fact_Routes[distance_km])
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: f851d4ca-d4a9-4f21-8f62-ef275bf9524d
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Median Route Distance (km)' = MEDIAN(Fact_Routes[distance_km])
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 7da4c513-1a91-4f26-bc23-538783ad23c9
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Longest Route (km)' = MAX(Fact_Routes[distance_km])
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: f54f01cc-2ac7-4622-84fe-545aef0145f4
+
+	measure 'Routes without Distance' = COUNTROWS(FILTER(Fact_Routes,Fact_Routes[distance_band] = "No distance"))
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 87b0b778-2649-4e68-8cb4-6b046a345167
+
+	measure 'Avg Distance International' = CALCULATE([Avg Route Distance (km)] , Fact_Routes[is_international] = TRUE())
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 794be3c0-b751-4440-834f-43fdc5ca6e5b
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Avg Distance Domestic' = CALCULATE([Avg Route Distance (km)] , Fact_Routes[is_international] == FALSE())
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: fd647b67-4680-4360-a249-a4e475d2a092
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Codeshare Routes' = COUNTROWS(FILTER(Fact_Routes, Fact_Routes[codeshare] = "Y"))
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 01969565-c337-454d-9d65-6a63d55173d7
+
+	measure 'Codeshare %' = DIVIDE([Codeshare Routes] , [Total Routes],0)
+		formatString: 0.0%
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 598de716-2442-455b-a570-bbd737f83644
+
+	measure 'Non-stop %' = DIVIDE(COUNTROWS(FILTER(Fact_Routes , Fact_Routes[stops] = 0)), [Total Routes] , 0)
+		formatString: 0.00%
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 1102384c-6281-42d8-82bc-57008363a75c
+
+	measure 'Routes (Active)' = CALCULATE([Total Routes] , Dim_Airlines[status] = "Active")
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: da5efd35-2e5f-4a90-b016-60e7f2186159
+
+	measure 'Routes (Defunct)' = CALCULATE([Total Routes] , Dim_Airlines[status] = "Defunct")
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 70289c8e-9124-40f0-9b61-589c12aff78a
+
+	measure 'Avg Routes per Airline' = DIVIDE([Total Routes] , [Airlines with Routes] , 0)
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: abae3d2f-e528-46c3-88d9-ee49dd6d507c
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Routes per Airport' = DIVIDE([Total Routes] , [Airports Served] , 0)
+		formatString: #,0.0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 6ac52671-656c-44d3-9f85-411422c4f8dc
+
+	measure 'Distance Band Share' =
+			
+			DIVIDE (
+			    [Total Routes],
+			    CALCULATE ( [Total Routes], ALLSELECTED(Fact_Routes[distance_band], Fact_Routes[distance_band_sort]) ),
+			    0
+			)
+		formatString: 0.0%
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: dd04f8f8-ea47-40a2-a514-920a013cc69b
+
+	measure 'Share of Total Routes' =
+			DIVIDE(
+			    [Total Routes],
+			    CALCULATE([Total Routes],ALLSELECTED(Dim_Airlines)
+			))
+		formatString: 0.0%
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 41f7d39d-006f-4834-ab96-58c3e7c94d1f
+
+	measure 'Routes Rank' = ```
+			IF(
+			    [Total Routes] > 0 , 
+			    RANKX(FILTER(ALLSELECTED(Dim_Airlines) ,[Total Routes]>0),
+			    [Total Routes],
+			    ,
+			    DESC)
+			)
+			```
+		formatString: 0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 58e7a121-7044-414e-a4fb-6c813d429af4
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Unique City Pairs' = DISTINCTCOUNT(Fact_Routes[Pair Key])
+		formatString: #,0
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 5dd7f5e7-805e-42c4-9c22-5fed8dd4df82
+
+	measure 'Routes Out' = [Total Routes]
+		formatString: #,0
+		displayFolder: 03 Airport explorer
+		lineageTag: a1b0280a-b20c-42b4-a652-26e470a7ec86
+
+	measure 'Routes In' = CALCULATE([Total Routes] , USERELATIONSHIP(Fact_Routes[dest_iata] , Dim_Airport[iata]))
+		formatString: #,0
+		displayFolder: 03 Airport explorer
+		lineageTag: 2d97335a-e68c-40f1-b0c4-f4d83570c66f
+
+	measure 'Airport Connectivity' = [Routes Out] + [Routes In]
+		formatString: #,0
+		displayFolder: 03 Airport explorer
+		lineageTag: 256d2c3d-534f-4788-acf8-9f7b5d4211d3
+
+	measure 'Airport Balance' = [Routes Out] - [Routes In]
+		formatString: #,0;-#,0;0
+		displayFolder: 03 Airport explorer
+		lineageTag: 10d41c1d-adbb-4406-a704-386fafeb695e
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Destinations Served' = DISTINCTCOUNT(Fact_Routes[dest_iata])
+		formatString: #,0
+		displayFolder: 03 Airport explorer
+		lineageTag: 7b110dc8-4612-431d-9e44-3fdabb248f2f
+
+	measure 'Airlines at Airport' = DISTINCTCOUNT ( Fact_Routes[airline_id] )
+		formatString: #,0
+		displayFolder: 03 Airport explorer
+		lineageTag: 884635da-7da2-4c76-b8c3-7c480ee715db
+
+	measure 'Airport Rank' = RANKX(ALLSELECTED(Dim_Airport[iata]) , [Airport Connectivity] , , DESC , Dense)
+		formatString: 0
+		displayFolder: 03 Airport explorer
+		lineageTag: e0e852f7-9faf-4e95-85d6-7efbcf6aa861
+
+	measure 'Top Airport' = SELECTEDVALUE(Dim_Airport[iata],TOPN(1, ALLSELECTED(Dim_Airport[iata]) , [Airport Connectivity] ))
+		formatString: @
+		displayFolder: 03 Airport explorer
+		lineageTag: daa27685-1fd6-4143-bb32-daa5fa9e747d
+
+	measure 'Top 10 Airport Share' = ```
+			DIVIDE(CALCULATE([Airport Connectivity],TOPN(10, ALLSELECTED(Dim_Airport[iata]) , [Airport Connectivity] )) , CALCULATE([Airport Connectivity],ALLSELECTED(Dim_Airport[iata])) , 0) 
+			```
+		formatString: 0.0%
+		displayFolder: 03 Airport explorer
+		lineageTag: 453b0c8f-6f27-4a44-b44f-288e74888892
+
+	measure 'Aircraft Types Used' = DISTINCTCOUNT(Bridge_Route_Equipment[equipment])
+		formatString: #,0
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: 73f85ee9-87a2-47e2-98b4-d20362bcae28
+
+	measure 'Routes by Aircraft' = DISTINCTCOUNT(Bridge_Route_Equipment[route_id])
+		formatString: #,0
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: cbb24142-c50b-4d97-a877-199af5a9ec22
+
+	measure 'Airlines Operating Aircraft' = CALCULATE(DISTINCTCOUNT(Fact_Routes[airline_id]) , CROSSFILTER(Bridge_Route_Equipment[route_id] , Fact_Routes[route_id] , Both))
+		formatString: #,0
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: 113f46a8-6041-408c-a7f8-93fcfdb212de
+
+	measure 'Aircraft Share of Routes' = DIVIDE([Routes by Aircraft] , [Total Routes],0)
+		formatString: 0.0%
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: 06641431-ba72-45fb-b92a-ddf9f80b2811
+
+	measure 'Top Aircraft Code' = SELECTEDVALUE(Bridge_Route_Equipment[equipment] , TOPN(1 ,ALLSELECTED(Bridge_Route_Equipment[equipment]), [Routes by Aircraft]))
+		formatString: @
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: cd961bbb-8a4d-4901-aecf-450c10ae9e35
+
+	measure 'Avg Aircraft Types per Route' = DIVIDE(COUNTROWS(Bridge_Route_Equipment),DISTINCTCOUNT(Bridge_Route_Equipment[route_id]))
+		formatString: 0.00
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: 609f9a0a-adc8-473e-a467-1341e1c0d8ef
+
+	measure 'Routes without Equipment' = [Total Routes] - [Routes by Aircraft]
+		formatString: #,0
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: d166e875-d5ae-496b-b429-6f6e3213459e
+
+	measure 'Fleet Size (Stated)' = SUM(Dim_Airlines[fleet_size])
+		formatString: #,0
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: bbc026eb-0777-4da4-a686-dd6187c70820
+
+	measure 'Fleet Coverage %' = DIVIDE(CALCULATE(COUNTROWS(Dim_Airlines) , NOT ISBLANK(Dim_Airlines[fleet_size])) , [Airlines], 0)
+		formatString: 0.0%
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: b99df337-1fa5-4f70-ae0a-ebd05b14d5dd
+
+	measure 'Known Aircraft % (Accidents)' = DIVIDE(CALCULATE(COUNTROWS(Fact_Accidents) , NOT ISBLANK(Fact_Accidents[aircraft_type])) , COUNTROWS(Fact_Accidents), 0)
+		formatString: 0.0%
+		displayFolder: 04 Aircraft and fleet
+		lineageTag: 8758d1df-9394-4f1c-9058-8b2274967a71
+
+	measure 'Total Reviews' = COUNTROWS(Fact_Reviews)
+		formatString: #,0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 7574286e-ba07-4a0f-b723-8b6330b2f8c7
+
+	measure 'Matched Reviews' = CALCULATE ( COUNTROWS ( Fact_Reviews ), Fact_Reviews[airline_id] <> 0 )
+		formatString: #,0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 33c90d59-a8d2-4b08-bc60-8908c1229fd2
+
+	measure 'Unmatched Reviews' = CALCULATE ( COUNTROWS ( Fact_Reviews ), Fact_Reviews[airline_id] = 0 )
+		formatString: #,0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 4d981954-f288-4c07-a355-44aa2818aa3b
+
+	measure 'Unmatched %' = DIVIDE([Unmatched Reviews] , [Total Reviews] , 0 )
+		formatString: 0.0%
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: b8c50808-d5ab-47bf-b721-7e0c5c8b17e7
+
+	measure 'Rated Reviews' =
+			
+			CALCULATE(
+			    [Matched Reviews],
+			    NOT ISBLANK(Fact_Reviews[overall_rating]),
+			    NOT CONTAINSSTRING(Fact_Reviews[imputed_cols], "overall_rating")
+			)
+		formatString: #,0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 57d0450b-f341-4c39-8c14-3f4620162588
+
+	measure 'Avg Rating' =
+			
+			CALCULATE(
+			    AVERAGE(Fact_Reviews[overall_rating]),
+			    NOT ISBLANK(Dim_Airlines[airline_id]),
+			    NOT ISBLANK(Fact_Reviews[overall_rating]),
+			    NOT CONTAINSSTRING(Fact_Reviews[imputed_cols], "overall_rating")
+			)
+		formatString: 0.00
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: b3ed055d-4a1c-4819-b60f-1212292f0e55
+
+	measure 'Recommended Reviews' = CALCULATE ( [Matched Reviews], Fact_Reviews[recommended] = TRUE() )
+		formatString: #,0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: c961419f-2f63-4c86-8c7b-51b990fdce5b
+
+	measure 'Recommend %' = DIVIDE ( [Recommended Reviews], [Matched Reviews], 0 )
+		formatString: 0.0%
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 3b768b6f-7edf-4788-9f95-3269df0404dc
+
+	measure 'Net Recommend Score' = VAR Total = [Matched Reviews] VAR Recommended = [Recommended Reviews] VAR NotRecommended = CALCULATE ( [Matched Reviews], Fact_Reviews[recommended] = FALSE() ) RETURN DIVIDE ( Recommended - NotRecommended, Total, 0 )
+		formatString: 0.0%
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 51fee7c4-a764-4547-9d3b-5647033fa305
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Satisfied Reviews' = CALCULATE ( COUNTROWS ( Fact_Reviews ), Fact_Reviews[airline_id] <> 0, Fact_Reviews[Rating band] = "Satisfied" )
+		formatString: #,0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: b78d9020-4674-4c28-9454-e6931a20dc3d
+
+	measure 'Dissatisfied Reviews' = CALCULATE ( COUNTROWS ( Fact_Reviews ), Fact_Reviews[airline_id] <> 0, Fact_Reviews[Rating band] = "Dissatisfied" )
+		formatString: #,0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 1df1c670-3b14-45ea-a59c-d526d4ea74ca
+
+	measure 'Neutral Reviews' = CALCULATE ( COUNTROWS ( Fact_Reviews ), Fact_Reviews[airline_id] <> 0, Fact_Reviews[Rating band] = "Neutral" )
+		formatString: #,0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 8fc6549a-5926-4ed5-bb96-962fb462a902
+
+	measure 'Satisfied %' = DIVIDE ( [Satisfied Reviews], [Rated Reviews], 0 )
+		formatString: 0.0%
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 17510022-bfe9-4a74-85a8-4e6912da683a
+
+	measure 'Neutral %' = DIVIDE ( [Neutral Reviews], [Rated Reviews], 0 )
+		formatString: 0.0%
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: f581c854-44ba-4502-8bd4-073a81808b78
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dissatisfied %' = DIVIDE ( [Dissatisfied Reviews], [Rated Reviews], 0 )
+		formatString: 0.0%
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 729928e7-b8a5-4af9-a1f8-33881b22b122
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rating Median' = CALCULATE ( MEDIAN ( Fact_Reviews[overall_rating_real] ), NOT ISBLANK ( Dim_Airlines[airline_id] ) )
+		formatString: 0.0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: bc91acb5-5c4f-4355-8390-2c04bd22cc1a
+
+	measure 'Rating P25' = CALCULATE ( PERCENTILE.INC ( Fact_Reviews[overall_rating_real], 0.25 ), NOT ISBLANK ( Dim_Airlines[airline_id] ) )
+		formatString: 0.0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 66d372ab-23ba-4193-888f-23c9e0ad32c7
+
+	measure 'Rating P75' = CALCULATE ( PERCENTILE.INC ( Fact_Reviews[overall_rating_real], 0.75 ), NOT ISBLANK ( Dim_Airlines[airline_id] ) )
+		formatString: 0.0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 9f2eb306-41a4-4c8a-bdd2-41dbcffa7454
+
+	measure 'Rating Std Dev' = CALCULATE ( STDEV.S ( Fact_Reviews[overall_rating_real] ), NOT ISBLANK ( Dim_Airlines[airline_id] ) )
+		formatString: 0.00
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 1a41f36a-4cce-4246-9251-13fc91ce14d0
+
+	measure 'Verified Reviews' =
+			
+			CALCULATE(
+			    COUNTROWS(Fact_Reviews),
+			    Fact_Reviews[verified] = "Verified"
+			)
+		formatString: #,0
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: cda938a3-af9d-442a-b36b-cf4e38a842e7
+
+	measure 'Verified %' = DIVIDE([Verified Reviews], [Total Reviews], 0)
+		formatString: 0.0%
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: fe5b191e-80b0-4476-b4d6-46685717e82c
+
+	measure 'Avg Imputed Fields per Review' = AVERAGE(Fact_Reviews[n_imputed])
+		formatString: 0.00
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: b1278391-b30e-4e51-b870-2255a5631071
+
+	measure 'Generic Title %' =
+			
+			DIVIDE(
+			    CALCULATE(COUNTROWS(Fact_Reviews), Fact_Reviews[title_is_generic] = TRUE()),
+			    [Total Reviews],
+			    0
+			)
+		formatString: 0.0%
+		displayFolder: 05 Reviews: counts, ratings, satisfaction
+		lineageTag: 35691cd5-0cbe-4ffd-a088-8ad16cf2a291
+
+	measure 'Category Real Values' = CALCULATE ( COUNTROWS ( Fact_ReviewScores ), NOT ISBLANK ( Fact_ReviewScores[Score Real] ) )
+		formatString: #,0
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: 5ccaa869-6886-4667-a5d4-a3b81e17de87
+
+	measure 'Category Imputed %' = DIVIDE ( CALCULATE ( COUNTROWS ( Fact_ReviewScores ), Fact_ReviewScores[Is Imputed] = TRUE() ), COUNTROWS ( Fact_ReviewScores ) )
+		formatString: 0.0%
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: fea0c2d8-a62b-47de-b924-a5a3891e6d6d
+
+	measure 'Avg Category Score (All)' =
+			AVERAGEX (
+			    ALLSELECTED ( Fact_ReviewScores[category] ),
+			    [Category Score]
+			)
+		formatString: 0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: f3e09a1a-5ea7-46df-81d2-cba72260224f
+
+	measure 'Category Gap vs All' =
+			IF (
+			    NOT ISBLANK ( [Category Score] ),
+			    [Category Score] - [Avg Category Score (All)]
+			)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: 8cb45ac2-7761-46b7-a992-6c0964cd4be1
+
+	measure 'Weakest Category' =
+			
+			VAR T =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ALLSELECTED ( Fact_ReviewScores[category] ),
+			            "@s", [Category Score]
+			        ),
+			        NOT ISBLANK ( [@s] )
+			    )
+			RETURN
+			    MINX ( TOPN ( 1, T, [@s], ASC ), Fact_ReviewScores[category] )
+		formatString: @
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: e467c667-b330-4b07-b542-ed78724fad72
+
+	measure 'Strongest Category' =
+			
+			VAR T =
+			    FILTER (
+			        ADDCOLUMNS (
+			            ALLSELECTED ( Fact_ReviewScores[category] ),
+			            "@s", [Category Score]
+			        ),
+			        NOT ISBLANK ( [@s] )
+			    )
+			RETURN
+			    MINX ( TOPN ( 1, T, [@s], DESC ), Fact_ReviewScores[category] )
+		formatString: @
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: 0a07b573-d37b-4ed9-a5d4-85fc81233360
+
+	measure 'Cabin Staff Score' =
+			
+			CALCULATE ( [Category Score], Fact_ReviewScores[category] = "cabin_staff_service" )
+		formatString: 0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: c69e2297-d281-4331-892a-823c0f4c260e
+
+	measure 'Food Score' =
+			
+			CALCULATE ( [Category Score], Fact_ReviewScores[category] = "food_and_beverages" )
+		formatString: 0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: 86cb032b-85cf-4d1f-8c3e-76d896d70831
+
+	measure 'Ground Service Score' =
+			
+			CALCULATE ( [Category Score], Fact_ReviewScores[category] = "ground_service" )
+		formatString: 0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: f9ea8cfa-df30-4dc6-97f8-14a5aec823d8
+
+	measure 'Value for Money Score' =
+			
+			CALCULATE ( [Category Score], Fact_ReviewScores[category] = "value_for_money" )
+		formatString: 0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: 5fcf6491-6d4f-4450-95e5-f9afc719752c
+
+	measure 'Inflight Entertainment Score' = AVERAGE ( Fact_Reviews[inflight_entertainment_real] )
+		formatString: 0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: 9e11f32a-8c26-45d0-9135-830863640811
+
+	measure 'Wi-Fi Score' = AVERAGE ( Fact_Reviews[wifi_connectivity_real] )
+		formatString: 0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: baa1cdea-bce7-4510-9765-a80a302d0d81
+
+	measure 'Seat Comfort Score' =
+			
+			CALCULATE ( [Category Score], Fact_ReviewScores[category] = "seat_comfort" )
+		formatString: 0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: ac40c930-c81c-4edb-81da-0139eea5fc25
+
+	measure 'Last Review Date' = CALCULATE ( MAX ( Fact_Reviews[date_published] ), REMOVEFILTERS ( Dim_Date ), REMOVEFILTERS ( Dim_Year ) )
+		formatString: dd mmm yyyy
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: bcb3ec00-4ddf-43cd-ad2a-ad7ba8f8c5cc
+
+	measure 'Cutoff Selected' = SELECTEDVALUE( 'Cutoff Date'[Date], DATE ( 2024, 1, 1 ))
+		formatString: d/m/yyyy
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 5cb6bd45-1df1-4d48-8a62-2cf7deb25a18
+
+	measure 'End Selected' = SELECTEDVALUE( 'End Date'[Date], [Last Review Date])
+		formatString: d/m/yyyy
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 3b737f36-0449-43ab-9181-5afc0b9f786d
+
+	measure 'Reviews Old' = VAR c = [Cutoff Selected] RETURN CALCULATE ( [Matched Reviews], REMOVEFILTERS ( Dim_Date ), REMOVEFILTERS ( Dim_Year ), Fact_Reviews[date_published] < c )
+		formatString: #,0
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: b8fbee5b-0365-4851-ac54-b2a50edec918
+
+	measure 'Reviews New' = VAR c = [Cutoff Selected] VAR e = [End Selected] RETURN CALCULATE ( [Matched Reviews], REMOVEFILTERS ( Dim_Date ), REMOVEFILTERS ( Dim_Year ), Fact_Reviews[date_published] >= c, Fact_Reviews[date_published] <= e )
+		formatString: #,0
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 7e358a49-a9f0-45d7-963f-71eba4781fd0
+
+	measure 'Avg Rating Old' = VAR c = [Cutoff Selected] VAR n = [Reviews Old] RETURN IF ( n > 0, CALCULATE ( [Avg Rating], REMOVEFILTERS ( Dim_Date ), REMOVEFILTERS ( Dim_Year ), Fact_Reviews[date_published] < c ) )
+		formatString: 0.00
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: dcbcdfb0-3380-4cea-97ea-6ad0730d73f3
+
+	measure 'Avg Rating New' = VAR c = [Cutoff Selected] VAR e = [End Selected] VAR n = [Reviews New] RETURN IF ( n > 0, CALCULATE ( [Avg Rating], REMOVEFILTERS ( Dim_Date ), REMOVEFILTERS ( Dim_Year ), Fact_Reviews[date_published] >= c, Fact_Reviews[date_published] <= e ) )
+		formatString: 0.00
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: f679aca1-a02e-45e6-951f-cebcc5d1867b
+
+	measure 'Rating Change' =
+			
+			IF (
+			    NOT ISBLANK ( [Avg Rating Old] ) && NOT ISBLANK ( [Avg Rating New] ),
+			    [Avg Rating New] - [Avg Rating Old]
+			)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: f2b8de34-d851-40cf-a84d-82780b1cb7c2
+
+	measure 'Old + New Check' = VAR total = CALCULATE ( [Matched Reviews], REMOVEFILTERS ( Dim_Date ), REMOVEFILTERS ( Dim_Year ) ) RETURN total - ( [Reviews Old] + [Reviews New] )
+		formatString: #,0;-#,0;0
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 243026a2-2624-424b-98de-4cb324e953fe
+
+	measure 'Rolling 12M Avg Rating' = CALCULATE ( [Avg Rating], DATESINPERIOD ( Dim_Date[Date], MAX ( Dim_Date[Date] ), -12, MONTH ) )
+		formatString: 0.00
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: afea307a-b7a8-4999-9264-c43b97c1d673
+
+	measure 'Rolling 12M Reviews' =
+			
+			CALCULATE (
+			    DISTINCTCOUNT ( Fact_Reviews[review_id] ),
+			    DATESINPERIOD ( Dim_Date[Date], MAX ( Dim_Date[Date] ), -12, MONTH )
+			)
+		formatString: #,0
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 4b2289e1-4ed9-4578-82a8-2d223c51427a
+
+	measure 'Avg Rating PY' = CALCULATE ( [Avg Rating], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )
+		formatString: 0.00
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 9dc0baf0-2b5f-4a2c-8c12-62007efc79e4
+
+	measure 'Rating YoY Change' = VAR curN = [Matched Reviews] VAR pyN = CALCULATE ( [Matched Reviews], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) ) RETURN IF ( curN >= 5 && pyN >= 5, [Avg Rating] - [Avg Rating PY] )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 6448ec47-8e3d-4350-b4ee-18bf7b21d13f
+
+	measure 'Avg Rating (Year Rule)' = IF ( [Matched Reviews] >= 5, [Avg Rating] )
+		formatString: 0.00
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 471abfc1-dec7-4ae6-8c35-f7affe372c2b
+
+	measure 'Cumulative Reviews' =
+			
+			CALCULATE (
+			    DISTINCTCOUNT ( Fact_Reviews[review_id] ),
+			    FILTER ( ALL ( Dim_Date[Date] ), Dim_Date[Date] <= MAX ( Dim_Date[Date] ) )
+			)
+		formatString: #,0
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 733f1769-e393-43f7-a1e4-3e9fc7974d1f
+
+	measure 'Avg Rating Before 2020' = CALCULATE ( [Avg Rating], Dim_Date[Year] < 2020 )
+		formatString: 0.00
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: b4d341dc-459e-42cb-8dad-9e4e30a2082e
+
+	measure 'Avg Rating 2020 and Later' = CALCULATE ( [Avg Rating], Dim_Date[Year] >= 2020 )
+		formatString: 0.00
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 96c3988d-f9fe-414b-a788-5ad51fb0b037
+
+	measure 'Lowest Rating Year' = VAR T = FILTER ( ADDCOLUMNS ( ALLSELECTED ( Dim_Date[Year] ), "@r", [Avg Rating] ), NOT ISBLANK ( [@r] ) ) RETURN MINX ( TOPN ( 1, T, [@r], ASC ), Dim_Date[Year] )
+		formatString: 0
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: 718744b4-3ac1-4aa9-980e-a32b2e41f7f4
+
+	measure 'Avg Publication Lag (days)' = AVERAGEX ( FILTER ( Fact_Reviews, NOT ISBLANK ( Fact_Reviews[date_flown] ) && NOT ISBLANK ( Fact_Reviews[date_published] ) ), DATEDIFF ( Fact_Reviews[date_flown], Fact_Reviews[date_published], DAY ) )
+		formatString: 0.0
+		displayFolder: 07 Time, periods and Old vs New
+		lineageTag: af488f5e-f856-4f10-bac3-dfdd03905e26
+
+	measure 'Min Reviews Value' =
+			
+			SELECTEDVALUE ( 'Min Reviews Table'[Value], 30 )
+		formatString: 0
+		displayFolder: 08 Rating quality and segments
+		lineageTag: ed898d19-b87c-4b22-aea8-ef01ec87ad40
+
+	measure 'Has Enough Reviews' = IF ( [Matched Reviews] >= [Min Reviews Value], 1, 0 )
+		formatString: 0
+		displayFolder: 08 Rating quality and segments
+		lineageTag: 8b56238f-800a-44e7-a9ee-1ccd624bfd97
+
+	measure 'Avg Rating (Rule)' = IF ( [Has Enough Reviews] = 1, [Avg Rating] )
+		formatString: 0.00
+		displayFolder: 08 Rating quality and segments
+		lineageTag: 8948d30f-648b-4e0e-93e6-6f7940e64cc9
+
+	measure 'Recommend % (Rule)' = IF ( [Has Enough Reviews] = 1, DIVIDE ( [Recommended Reviews], [Matched Reviews] ) )
+		formatString: 0.0%
+		displayFolder: 08 Rating quality and segments
+		lineageTag: d11790eb-cab9-46da-ad75-4c7d9e8a1921
+
+	measure 'Avg Rating Display' =
+			
+			IF ( ISBLANK ( [Avg Rating (Rule)] ), "–", FORMAT ( [Avg Rating (Rule)], "0.00" ) )
+		formatString: @
+		displayFolder: 08 Rating quality and segments
+		lineageTag: c1886a30-5b7c-47ac-abbf-7a3e83f028da
+
+	measure 'Recommend Display' =
+			
+			IF ( ISBLANK ( [Recommend % (Rule)] ), "–", FORMAT ( [Recommend % (Rule)], "0.0%" ) )
+		formatString: @
+		displayFolder: 08 Rating quality and segments
+		lineageTag: 20c8d5ae-3bb3-4469-8bb6-f5a6d0e1cca5
+
+	measure 'Eligible Airlines' = SUMX ( ALLSELECTED ( Dim_Airlines[airline_id] ), [Has Enough Reviews] )
+		formatString: #,0
+		displayFolder: 08 Rating quality and segments
+		lineageTag: ef569975-94f2-48d6-b026-9c35e3c643fa
+
+	measure 'Rating Rank' = IF ( [Has Enough Reviews] = 1, RANKX ( FILTER ( ALLSELECTED ( Dim_Airlines[airline_id] ), [Has Enough Reviews] = 1 ), [Avg Rating (Rule)], , DESC, DENSE ) )
+		formatString: 0
+		displayFolder: 08 Rating quality and segments
+		lineageTag: 5d4eeb16-d4cd-4994-8eb4-f52c370d6419
+
+	measure 'Bayesian Avg Rating' = VAR v = [Rated Reviews] VAR m = [Min Reviews Value] VAR R = [Avg Rating] VAR C = CALCULATE ( [Avg Rating], ALLSELECTED () ) RETURN IF ( v > 0, DIVIDE ( v, v + m ) * R + DIVIDE ( m, v + m ) * C )
+		formatString: 0.00
+		displayFolder: 08 Rating quality and segments
+		lineageTag: 34d29bef-fe0b-4cb6-b7a1-7a1f5a9e9694
+
+	measure 'Premium Cabin Uplift' = VAR PremiumAvg = CALCULATE ( [Avg Rating], Fact_Reviews[cabin_class] IN { "Premium Economy", "Business Class", "First Class" } ) VAR EconomyAvg = CALCULATE ( [Avg Rating], Fact_Reviews[cabin_class] = "Economy" ) RETURN IF ( NOT ISBLANK ( PremiumAvg ) && NOT ISBLANK ( EconomyAvg ), PremiumAvg - EconomyAvg )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 08 Rating quality and segments
+		lineageTag: fc5504a1-a608-4ae7-be94-bd595e2fe625
+
+	measure 'Cabin Share of Reviews' =
+			
+			DIVIDE (
+			    COUNTROWS ( Fact_Reviews ),
+			    CALCULATE ( COUNTROWS ( Fact_Reviews ), REMOVEFILTERS ( Fact_Reviews[cabin_class] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 08 Rating quality and segments
+		lineageTag: e3df2c3c-91ae-4a97-b8f0-71e9dbb3aa6f
+
+	measure 'Traveller Share of Reviews' =
+			
+			DIVIDE (
+			    COUNTROWS ( Fact_Reviews ),
+			    CALCULATE ( COUNTROWS ( Fact_Reviews ), REMOVEFILTERS ( Fact_Reviews[type_of_traveller] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 08 Rating quality and segments
+		lineageTag: 4ba003bd-9f00-41e3-ae20-26fa3fb97000
+
+	measure 'Home Country Reviewer %' =
+			
+			DIVIDE (
+			    SUMX (
+			        Fact_Reviews,
+			        IF ( Fact_Reviews[author_country] = RELATED ( Dim_Airlines[country] ), 1, 0 )
+			    ),
+			    CALCULATE ( COUNTROWS ( Fact_Reviews ), NOT ISBLANK ( Fact_Reviews[author_country] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 08 Rating quality and segments
+		lineageTag: 0029204d-3532-41ab-872b-a34c5689bc88
+
+	measure 'Reviewer Countries' =
+			
+			DISTINCTCOUNT ( Fact_Reviews[author_country] )
+		formatString: #,0
+		displayFolder: 08 Rating quality and segments
+		lineageTag: 3328fbc4-2c40-4298-a174-d8a74ab13f82
+
+	measure 'Avg Review Words' =
+			
+			DIVIDE ( COUNTROWS ( Review_Words ), DISTINCTCOUNT ( Review_Words[review_id] ) )
+		formatString: 0.0
+		displayFolder: 08 Rating quality and segments
+		lineageTag: 853e8bf1-f93b-4632-bc14-a238f01ce629
+
+	measure Accidents = CALCULATE(COUNTROWS(Fact_Accidents),not ISBLANK(Dim_Airlines[airline_id]))
+		formatString: 0
+		displayFolder: 09 Safety
+		lineageTag: 7d93a093-36d1-4218-9881-ff5bb03b850d
+
+	measure 'Fatal Accidents' =
+			
+			CALCULATE ( [Accidents], Fact_Accidents[fatal] = TRUE() )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: 8f063ea6-c96b-4659-a3f0-a1b71753681f
+
+	measure 'Non-Fatal Accidents' =
+			
+			CALCULATE ( [Accidents], Fact_Accidents[fatal] = FALSE() )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: 2b437b03-bc13-4301-a2c6-bdbb1b693a00
+
+	measure Fatalities = SUM ( Fact_Accidents[fatalities] )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: c05059e5-cf04-4186-88f3-6ef15be5c15e
+
+	measure 'Hull Losses' =
+			
+			CALCULATE ( [Accidents], Fact_Accidents[hull_loss] = TRUE() )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: 0133e7ff-403c-4498-abd1-b3e2cb1bd2e8
+
+	measure 'Fatal Share %' = DIVIDE ( [Fatal Accidents], [Accidents] )
+		formatString: 0.0%
+		displayFolder: 09 Safety
+		lineageTag: eeff8ca4-ccca-4cb9-ac4d-8746347c0701
+
+	measure 'Hull Loss Share %' = DIVIDE ( [Hull Losses], [Accidents] )
+		formatString: 0.0%
+		displayFolder: 09 Safety
+		lineageTag: 27aa4544-621a-44fe-8cbb-e5916f5db2b6
+
+	measure 'Fatalities per Accident' = DIVIDE ( [Fatalities], [Accidents] )
+		formatString: 0.00
+		displayFolder: 09 Safety
+		lineageTag: 3e909ea8-cd1b-4d41-ac9a-7d2f2c383139
+
+	measure 'Fatalities per Fatal Accident' = DIVIDE ( [Fatalities], [Fatal Accidents] )
+		formatString: 0.0
+		displayFolder: 09 Safety
+		lineageTag: 8df58dcd-3e91-4174-8c0c-1d1665806146
+
+	measure 'Max Fatalities in One Event' = MAX ( Fact_Accidents[fatalities] )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: 1cb77c82-5d1f-42c6-a71e-1ef523d3df32
+
+	measure 'Hull Loss without Fatalities' =
+			
+			CALCULATE ( [Accidents], Fact_Accidents[hull_loss] = TRUE(), Fact_Accidents[fatal] = FALSE() )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: 711a6f18-ccaf-4032-9051-1119480e5f00
+
+	measure 'Accidents (Route Airlines)' =
+			
+			CALCULATE (
+			    [Accidents],
+			    TREATAS (
+			        CALCULATETABLE ( DISTINCT ( Fact_Routes[airline_id] ), REMOVEFILTERS ( Fact_Routes ) ),
+			        Fact_Accidents[airline_id]
+			    )
+			)
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: f3f36f3c-58a0-45c1-80ee-675e84a1148c
+
+	measure 'Fatalities (Route Airlines)' =
+			
+			CALCULATE (
+			    [Fatalities],
+			    TREATAS (
+			        CALCULATETABLE ( DISTINCT ( Fact_Routes[airline_id] ), REMOVEFILTERS ( Fact_Routes ) ),
+			        Fact_Accidents[airline_id]
+			    )
+			)
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: 7d37dd94-4ccb-4ecb-b0e0-2fe038b5f1e8
+
+	measure 'Accidents per 1,000 Routes' =
+			
+			DIVIDE ( [Accidents (Route Airlines)], COUNTROWS ( Fact_Routes ) ) * 1000
+		formatString: 0.00
+		displayFolder: 09 Safety
+		lineageTag: 98538c0d-3b78-4fd0-bdef-6b5b1e8ff857
+
+	measure 'Fatalities per 1,000 Routes' =
+			
+			DIVIDE ( [Fatalities (Route Airlines)], COUNTROWS ( Fact_Routes ) ) * 1000
+		formatString: 0.0
+		displayFolder: 09 Safety
+		lineageTag: aa5cf951-e1c9-4b9e-aeaa-c63168c42a2c
+
+	measure 'Accidents (Active)' =
+			
+			CALCULATE ( [Accidents], Dim_Airlines[status] = "Active" )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: b9b0da8e-6620-46fb-a77a-9d1fc6473752
+
+	measure 'Accidents (Defunct)' =
+			
+			CALCULATE ( [Accidents], Dim_Airlines[status] = "Defunct" )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: c87c4286-8a15-481f-8094-7e7c58685415
+
+	measure 'Defunct Share of Accidents' = DIVIDE ( [Accidents (Defunct)], [Accidents] )
+		formatString: 0.0%
+		displayFolder: 09 Safety
+		lineageTag: f8214283-4de4-41a0-aede-d839fe1a28a2
+
+	measure 'Defunct Share of Fatalities' =
+			
+			DIVIDE ( CALCULATE ( [Fatalities], Dim_Airlines[status] = "Defunct" ), [Fatalities] )
+		formatString: 0.0%
+		displayFolder: 09 Safety
+		lineageTag: e3743734-378d-433d-a047-2d1c25e7fb65
+
+	measure 'Prev Period Fatalities' =
+			
+			VAR y = MAX ( Dim_Year[Year] )
+			RETURN
+			    CALCULATE ( [Fatalities], REMOVEFILTERS ( Dim_Year ), Dim_Year[Year] = y - 1 )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: 959d2897-0982-461b-baf2-b234220c0cb9
+
+	measure 'Period Change %' =
+			
+			VAR prev = [Prev Period Fatalities]
+			RETURN
+			    IF ( prev > 0, DIVIDE ( [Fatalities] - prev, prev ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 09 Safety
+		lineageTag: 7e777d2d-09ab-4b70-bdbb-687fea542f72
+
+	measure 'Accidents Last 5 Years' =
+			
+			VAR y = MAX ( Dim_Year[Year] )
+			RETURN
+			    CALCULATE (
+			        [Accidents],
+			        REMOVEFILTERS ( Dim_Year ),
+			        Dim_Year[Year] >= y - 4,
+			        Dim_Year[Year] <= y
+			    )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: 333d6b16-20cc-4d12-b04f-02493a8691f0
+
+	measure 'Cumulative Fatalities %' = VAR cur = [Fatalities] VAR T = ADDCOLUMNS ( ALLSELECTED ( Fact_Accidents[event_type] ), "@f", [Fatalities] ) VAR running = SUMX ( FILTER ( T, [@f] >= cur ), [@f] ) VAR total = SUMX ( T, [@f] ) RETURN DIVIDE ( running, total )
+		formatString: 0.0%
+		displayFolder: 09 Safety
+		lineageTag: db2dbe3f-e527-48ff-bc4a-92ffc0facb06
+
+	measure 'Shared Events' =
+			
+			CALCULATE ( [Accidents], Fact_Accidents[shared_across_companies] = TRUE() )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: fc679f99-9e61-4023-ac24-49a49166958f
+
+	measure 'Accidents Excl Shared' =
+			
+			CALCULATE ( [Accidents], Fact_Accidents[shared_across_companies] = FALSE() )
+		formatString: #,0
+		displayFolder: 09 Safety
+		lineageTag: 209f64cb-5746-4e91-a699-b79dccdf592f
+
+	measure 'Day-Precision Events %' =
+			
+			DIVIDE (
+			    CALCULATE ( [Accidents], Fact_Accidents[date_precision] = "day" ),
+			    [Accidents]
+			)
+		formatString: 0.0%
+		displayFolder: 09 Safety
+		lineageTag: f00271fd-6317-439b-8c1b-8ba2aca14032
+
+	measure 'Top Event Type (Events)' =
+			
+			MINX (
+			    TOPN (
+			        1,
+			        ADDCOLUMNS ( VALUES ( Fact_Accidents[event_type] ), "@n", [Accidents] ),
+			        [@n], DESC
+			    ),
+			    Fact_Accidents[event_type]
+			)
+		formatString: @
+		displayFolder: 09 Safety
+		lineageTag: 231d00b0-b8d3-49d6-871e-fcff3247cb99
+
+	measure 'Deadliest Event Type' =
+			
+			MINX (
+			    TOPN (
+			        1,
+			        ADDCOLUMNS ( VALUES ( Fact_Accidents[event_type] ), "@f", [Fatalities] ),
+			        [@f], DESC
+			    ),
+			    Fact_Accidents[event_type]
+			)
+		formatString: @
+		displayFolder: 09 Safety
+		lineageTag: a2f14540-e0c2-4fd1-b626-ca2951ac88a2
+
+	measure 'Deadliest Airline' =
+			
+			MINX (
+			    TOPN (
+			        1,
+			        ADDCOLUMNS ( ALLSELECTED ( Dim_Airlines[airline] ), "@f", [Fatalities] ),
+			        [@f], DESC
+			    ),
+			    Dim_Airlines[airline]
+			)
+		formatString: @
+		displayFolder: 09 Safety
+		lineageTag: d68c6b7c-690f-4788-9da7-0fa2b4341711
+
+	measure 'Avg Airline Age at Event' = AVERAGEX ( FILTER ( Fact_Accidents, NOT ISBLANK ( RELATED ( Dim_Airlines[start_year] ) ) ), Fact_Accidents[year] - RELATED ( Dim_Airlines[start_year] ) )
+		formatString: 0.0
+		displayFolder: 09 Safety
+		lineageTag: d225e6af-877d-440d-95d2-33857b9cc705
+
+	measure 'Safety Record Note' =
+			
+			IF (
+			    [Accidents] = 0,
+			    "No recorded accidents for this selection.",
+			    [Accidents] & " accidents, " & FORMAT ( [Fatalities], "#,0" ) & " fatalities ("
+			        & FORMAT ( [Fatal Share %], "0.0%" ) & " fatal). Deadliest event type: "
+			        & [Deadliest Event Type] & "."
+			)
+		formatString: @
+		displayFolder: 09 Safety
+		lineageTag: 58caaac9-6cf0-4482-b2c6-440543fda43a
+
+	measure 'Airlines Started' =
+			
+			VAR y = SELECTEDVALUE ( Dim_Year[Year] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Dim_Airlines,
+			            NOT ISBLANK ( Dim_Airlines[start_year] )
+			                && ( ISBLANK ( y ) || Dim_Airlines[start_year] = y )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: 10 Airline lifecycle
+		lineageTag: e5b56ccf-e94f-4cba-8e3f-75da705d137d
+
+	measure 'Airlines Ended' =
+			
+			VAR y = SELECTEDVALUE ( Dim_Year[Year] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Dim_Airlines,
+			            NOT ISBLANK ( Dim_Airlines[end_year] )
+			                && ( ISBLANK ( y ) || Dim_Airlines[end_year] = y )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: 10 Airline lifecycle
+		lineageTag: af762985-ca45-4b77-b796-241c4314f96d
+
+	measure 'Net Airline Change' = [Airlines Started] - [Airlines Ended]
+		formatString: +#,0;-#,0;0
+		displayFolder: 10 Airline lifecycle
+		lineageTag: 08d9c235-2546-446a-9b01-332afc56d290
+
+	measure 'Airlines Operating' =
+			
+			VAR y = SELECTEDVALUE ( Dim_Year[Year] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Dim_Airlines,
+			            NOT ISBLANK ( Dim_Airlines[start_year] )
+			                && ( ISBLANK ( y ) || Dim_Airlines[start_year] <= y )
+			                && (
+			                    ( Dim_Airlines[status] <> "Defunct" )
+			                        || ( NOT ISBLANK ( Dim_Airlines[end_year] )
+			                            && ( ISBLANK ( y ) || Dim_Airlines[end_year] > y ) )
+			                )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: 10 Airline lifecycle
+		lineageTag: 36659ee2-7639-47b0-8fb4-33d17b853b34
+
+	measure 'Avg Years Active' =
+			
+			AVERAGEX (
+			    FILTER (
+			        Dim_Airlines,
+			        NOT ISBLANK ( Dim_Airlines[start_year] )
+			            && ( Dim_Airlines[status] <> "Defunct" || NOT ISBLANK ( Dim_Airlines[end_year] ) )
+			    ),
+			    IF (
+			        ISBLANK ( Dim_Airlines[end_year] ),
+			        YEAR ( TODAY () ) - Dim_Airlines[start_year],
+			        Dim_Airlines[end_year] - Dim_Airlines[start_year]
+			    )
+			)
+		formatString: 0.0
+		displayFolder: 10 Airline lifecycle
+		lineageTag: 399e0a15-4068-4330-8c41-78f5fc1c8749
+
+	measure 'Median Lifespan (Defunct)' =
+			
+			MEDIANX (
+			    FILTER (
+			        Dim_Airlines,
+			        Dim_Airlines[status] = "Defunct"
+			            && NOT ISBLANK ( Dim_Airlines[start_year] )
+			            && NOT ISBLANK ( Dim_Airlines[end_year] )
+			    ),
+			    Dim_Airlines[end_year] - Dim_Airlines[start_year]
+			)
+		formatString: 0.0
+		displayFolder: 10 Airline lifecycle
+		lineageTag: b7d99810-9b5e-4b82-a8bb-5ab739ca6483
+
+	measure 'Survival %' = ```
+			
+			VAR Known =
+			    FILTER ( Dim_Airlines, NOT ISBLANK ( Dim_Airlines[start_year] ) )
+			RETURN
+			    DIVIDE (
+			        COUNTROWS ( FILTER ( Known, Dim_Airlines[status] <> "Defunct" ) ),
+			        COUNTROWS ( Known )
+			    )
+			
+			```
+		formatString: 0.0%
+		displayFolder: 10 Airline lifecycle
+		lineageTag: 722a319c-cb7c-48d1-8f96-9fab3a6cc734
+
+	measure 'Accidents per Airline' =
+			
+			DIVIDE ( [Accidents], DISTINCTCOUNT ( Dim_Airlines[airline_id] ) )
+		formatString: 0.00
+		displayFolder: 10 Airline lifecycle
+		lineageTag: ea842bd1-4c64-4d55-ad83-cf7d34cb154b
+
+	measure 'Category Score' = AVERAGE ( Fact_ReviewScores[Score Real] )
+		formatString: 0.00
+		displayFolder: 06 Category scores (1-5 scale)
+		lineageTag: 23174401-5c17-4aa7-a80f-916ea469da06
+
+	measure 'Home Countries' = CALCULATE ( DISTINCTCOUNTNOBLANK ( Dim_Airlines[country] ), KEEPFILTERS ( Dim_Airlines[country_level] = "country_or_territory" ) )
+		formatString: #,0
+		displayFolder: 11 Country (airline home market)
+		lineageTag: da6d34dd-6d29-4126-a422-9cb8b085c779
+
+	measure 'Country Rank by Routes' = VAR CurrentCountry = SELECTEDVALUE ( Dim_Airlines[country] ) VAR CurrentRoutes = CALCULATE ( [Total Routes], KEEPFILTERS ( Dim_Airlines[country_level] = "country_or_territory" ) ) VAR Scored = CALCULATETABLE ( ADDCOLUMNS ( FILTER ( VALUES ( Dim_Airlines[country] ), NOT ISBLANK ( Dim_Airlines[country] ) ), "@Routes", [Total Routes] ), ALLSELECTED ( Dim_Airlines ), KEEPFILTERS ( Dim_Airlines[country_level] = "country_or_territory" ) ) RETURN IF ( NOT ISBLANK ( CurrentCountry ) && CurrentRoutes > 0, RANKX ( FILTER ( Scored, [@Routes] > 0 ), [@Routes], CurrentRoutes, DESC, SKIP ) )
+		formatString: 0
+		displayFolder: 11 Country (airline home market)
+		lineageTag: f868ffdb-fe13-49d5-8e6c-2dee376a8cde
+
+	measure 'Top Country' = VAR Scored = CALCULATETABLE ( ADDCOLUMNS ( FILTER ( VALUES ( Dim_Airlines[country] ), NOT ISBLANK ( Dim_Airlines[country] ) ), "@Routes", [Total Routes] ), ALLSELECTED ( Dim_Airlines ), KEEPFILTERS ( Dim_Airlines[country_level] = "country_or_territory" ) ) RETURN CONCATENATEX ( TOPN ( 1, FILTER ( Scored, [@Routes] > 0 ), [@Routes], DESC, Dim_Airlines[country], ASC ), Dim_Airlines[country], ", " )
+		formatString: @
+		displayFolder: 11 Country (airline home market)
+		lineageTag: 47eb4edd-b128-4eed-98ea-d88cf1454608
+
+	measure 'Top 3 Country Route Share' = VAR Scored = CALCULATETABLE ( ADDCOLUMNS ( FILTER ( VALUES ( Dim_Airlines[country] ), NOT ISBLANK ( Dim_Airlines[country] ) ), "@Routes", [Total Routes] ), ALLSELECTED ( Dim_Airlines ), KEEPFILTERS ( Dim_Airlines[country_level] = "country_or_territory" ) ) VAR TopThree = TOPN ( 3, FILTER ( Scored, [@Routes] > 0 ), [@Routes], DESC, Dim_Airlines[country], ASC ) RETURN DIVIDE ( SUMX ( TopThree, [@Routes] ), CALCULATE ( [Total Routes], ALLSELECTED ( Dim_Airlines ) ) )
+		formatString: 0.0%
+		displayFolder: 11 Country (airline home market)
+		lineageTag: 6611fc7c-05f0-4ae1-ab9a-b22e7b3444fa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Airline Rating (Equal Weight)' = AVERAGEX ( FILTER ( VALUES ( Dim_Airlines[airline_id] ), NOT ISBLANK ( Dim_Airlines[airline_id] ) && Dim_Airlines[airline_id] <> 0 ), [Avg Rating] )
+		formatString: 0.00
+		displayFolder: 11 Country (airline home market)
+		lineageTag: 71d7acc1-5556-4b2f-9e86-bed0f43f8f2c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Airlines with Routes (Country)' = ```
+			[Airlines with Routes]
+			
+			```
+		formatString: #,0
+		displayFolder: 11 Country (airline home market)
+		lineageTag: 14ffd290-4da8-4b2a-a189-169344ec6120
+
+	measure 'Comparable on All Lenses' = IF ( [Total Routes] > 0 && [Matched Reviews] > 0 && [Airlines with Safety Record] > 0, 1, 0 )
+		formatString: 0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: 09800657-371a-46d4-9f1a-02922fe5f039
+
+	measure 'Rating Median (Eligible)' = MEDIANX ( FILTER ( ALLSELECTED ( Dim_Airlines[airline_id] ), [Comparable on All Lenses] = 1 && NOT ISBLANK ( [Avg Rating] ) ), [Avg Rating] )
+		formatString: 0.00
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: 957e39cb-3991-48d1-88d9-c29683176f9d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rate Median (Eligible)' = MEDIANX ( FILTER ( ALLSELECTED ( Dim_Airlines[airline_id] ), [Comparable on All Lenses] = 1 && NOT ISBLANK ( [Accidents per 1,000 Routes] ) ), [Accidents per 1,000 Routes] )
+		formatString: 0.00
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: cf3882d8-adca-4fd9-9065-bf071a24b4ea
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Quadrant = VAR R = [Avg Rating] VAR A = [Accidents per 1,000 Routes] VAR MR = [Rating Median (Eligible)] VAR MA = [Rate Median (Eligible)] RETURN IF ( HASONEVALUE ( Dim_Airlines[airline_id] ) && [Comparable on All Lenses] = 1 && NOT ISBLANK ( R ) && NOT ISBLANK ( A ) && NOT ISBLANK ( MR ) && NOT ISBLANK ( MA ), SWITCH ( TRUE (), R >= MR && A <= MA, "Star", R >= MR, "Loved but risky", A <= MA, "Safe but disliked", "Watch list" ) )
+		formatString: @
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: 9a06aa47-5464-4a7d-8420-cecff7d9ffdd
+
+	measure 'Reputation Score' = IF ( NOT ISBLANK ( [Bayesian Avg Rating] ), [Bayesian Avg Rating] * 10 )
+		formatString: 0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: 11e7b557-780e-4cd9-ab88-d2df1c7c2059
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Safety Score' = IF ( [Total Routes] > 0, MAX ( 0, 100 - COALESCE ( [Accidents per 1,000 Routes], 0 ) * 5 ) )
+		formatString: 0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: b6947c3e-0032-4ead-9ee0-fd9d97e7ad76
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Network Score' = VAR T = FILTER ( ALLSELECTED ( Dim_Airlines[airline_id] ), [Total Routes] > 0 ) RETURN IF ( HASONEVALUE ( Dim_Airlines[airline_id] ) && [Total Routes] > 0, DIVIDE ( RANKX ( T, [Total Routes], , ASC ), COUNTROWS ( T ) ) * 100 )
+		formatString: 0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: cf780503-a5af-4e11-8d7f-bd2dd3c29567
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Weight Reputation Value' = SELECTEDVALUE ( 'Reputation Weight Table'[Value], 40 )
+		formatString: 0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: 9f0d4028-101d-496f-8ba5-3af906818501
+
+	measure 'Weight Safety Value' = SELECTEDVALUE ( 'Safety Weight Table'[Value], 40 )
+		formatString: 0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: f9098778-863d-4beb-960e-e7a2d90cf969
+
+	measure 'Health Score' = VAR WR = [Weight Reputation Value] VAR WS = [Weight Safety Value] VAR WN = [Weight Network Value] RETURN IF ( HASONEVALUE ( Dim_Airlines[airline_id] ) && [Total Routes] > 0 && [Has Enough Reviews] = 1 && NOT ISBLANK ( [Reputation Score] ), DIVIDE ( [Reputation Score] * WR + [Safety Score] * WS + [Network Score] * WN, WR + WS + WN ) )
+		formatString: 0.0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: b492dd20-9628-464a-aa6c-bcb2824aedc9
+
+	measure 'Health Rank' = IF ( NOT ISBLANK ( [Health Score] ), RANKX ( FILTER ( ALLSELECTED ( Dim_Airlines[airline_id] ), NOT ISBLANK ( [Health Score] ) ), [Health Score], , DESC ) )
+		formatString: 0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: 44562ea1-899c-418d-8595-7d397305744b
+
+	measure 'Routes (Scorecard)' = [Total Routes]
+		formatString: #,0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: 49954f85-6cf7-4848-80cc-0038ad242473
+
+	measure 'Reviews Display' = IF ( [Matched Reviews] > 0, FORMAT ( [Matched Reviews], "#,0" ), "–" )
+		formatString: @
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: f7990361-aeb6-4029-a04d-51f8ae8f170c
+
+	measure 'Accidents (Scorecard)' = IF ( [Total Routes] > 0, COALESCE ( [Accidents], 0 ) )
+		formatString: #,0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: f558b06c-456d-485b-b9d5-083505afcf42
+
+	measure 'Fatalities (Scorecard)' = IF ( [Total Routes] > 0, COALESCE ( [Fatalities], 0 ) )
+		formatString: #,0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: 5add2131-5cec-48e0-87ae-c48c0a818caa
+
+	measure 'Lens Badge' = VAR R = [Total Routes] > 0 VAR V = [Matched Reviews] > 0 VAR S = [Airlines with Safety Record] > 0 RETURN SWITCH ( TRUE (), R && V && S, "Routes · Reviews · Safety", R && V, "Routes · Reviews", R && S, "Routes · Safety", V && S, "Reviews · Safety", R, "Routes only", V, "Reviews only", S, "Safety only", "No lenses" )
+		formatString: @
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: e8a610b7-5f98-4133-9156-c6ece95e49cf
+
+	measure 'Weight Network Value' = SELECTEDVALUE ( 'Network Weight Table'[Value], 20 )
+		formatString: 0
+		displayFolder: 12 Cross-lens: quadrant, health score, scorecard
+		lineageTag: a9a1e3d1-7b51-4ae5-b8af-cb59a5c9dc5b
+
+	measure 'Check Airlines' = [Active Airlines] + [Defunct Airlines] - [Airlines]
+		formatString: 0;-0;0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: af01b7f6-1474-4558-a8d8-0cdfecc813c8
+
+	measure 'Check Routes' = [Total Routes] - [Routes (Airlines Table)]
+		formatString: 0;-0;0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: 876ceddf-d1a2-4419-9c35-7f68c9595141
+
+	measure 'Check Reviews' = [Total Reviews] - [Matched Reviews] - [Unmatched Reviews]
+		formatString: 0;-0;0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: 35596aba-7cc6-4a8a-bdd0-023b323bee7d
+
+	measure 'Summary Accidents' = SUM ( Safety_Summary[accidents_n] )
+		formatString: #,0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: 8185aca1-24b6-4ccb-94a4-494a8c7c4bfe
+
+	measure 'Summary Fatal Accidents' = SUM ( Safety_Summary[fatal_accidents_n] )
+		formatString: #,0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: c7711911-c862-4900-99c4-f28a6c2c0eb8
+
+	measure 'Summary Fatalities' = SUM ( Safety_Summary[fatalities_total] )
+		formatString: #,0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: 2fc8b90f-825a-4fd9-a463-4d80402e620e
+
+	measure 'Summary Hull Losses' = SUM ( Safety_Summary[hull_losses_n] )
+		formatString: #,0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: 0af46d18-dd04-4e36-93dc-cdb37f67428a
+
+	measure 'Check Accidents' = [Accidents] - [Summary Accidents]
+		formatString: 0;-0;0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: d837fa23-5eb1-4a9d-b7c4-0698974519dc
+
+	measure 'Check Fatal Accidents' = [Fatal Accidents] - [Summary Fatal Accidents]
+		formatString: 0;-0;0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: e8c8d4cb-52b8-41da-ad69-6d74b0ddda02
+
+	measure 'Check Fatalities' = [Fatalities] - [Summary Fatalities]
+		formatString: 0;-0;0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: 424212a2-ed12-45ac-b7ab-b8e205b05da4
+
+	measure 'Check Hull Losses' = [Hull Losses] - [Summary Hull Losses]
+		formatString: 0;-0;0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: db6d0725-206f-4bbc-895c-d33393bbe961
+
+	measure 'Check Status Split' = ```
+			[Accidents (Active)] + [Accidents (Defunct)] - [Accidents] 
+			```
+		formatString: 0;-0;0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: d41ff51a-105d-4d1c-9283-ea9a150febda
+
+	measure 'Validation Errors' = IF ( [Check Airlines] <> 0, 1, 0 ) + IF ( [Check Routes] <> 0, 1, 0 ) + IF ( [Check Reviews] <> 0, 1, 0 ) + IF ( [Check Accidents] <> 0, 1, 0 ) + IF ( [Check Fatal Accidents] <> 0, 1, 0 ) + IF ( [Check Fatalities] <> 0, 1, 0 ) + IF ( [Check Hull Losses] <> 0, 1, 0 ) + IF ( [Check Status Split] <> 0, 1, 0 )
+		formatString: 0
+		displayFolder: 13 Validation (control totals)
+		lineageTag: f6e2b561-2106-460e-9395-074beae4c10e
+
+	measure 'Validation Status' = IF ( [Validation Errors] = 0, "ALL CHECKS PASSED", "CHECK FAILED" )
+		formatString: @
+		displayFolder: 13 Validation (control totals)
+		lineageTag: 24df0704-2b8a-4107-aa30-d1625b266626
+
+	measure 'Status Label' = IF ( ISFILTERED ( Dim_Airlines[status] ), CONCATENATEX ( VALUES ( Dim_Airlines[status] ), Dim_Airlines[status], " + " ), "All airlines" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: 5b2bea3b-6d38-4768-b86d-4654c7b29bb5
+
+	measure 'Selected Airline' = IF ( HASONEVALUE ( Dim_Airlines[airline_id] ), SELECTEDVALUE ( Dim_Airlines[airline] ), "Select an airline" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: f728b8b2-8f50-4453-8293-53ff30bf372a
+
+	measure 'Profile Title' = IF ( HASONEVALUE ( Dim_Airlines[airline_id] ), SELECTEDVALUE ( Dim_Airlines[airline] ) & " - " & SELECTEDVALUE ( Dim_Airlines[country] ) )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: d0deed62-26a1-4bed-8171-0bf5a8f4cef6
+
+	measure 'Profile Subtitle' = IF ( HASONEVALUE ( Dim_Airlines[airline_id] ), SELECTEDVALUE ( Dim_Airlines[status] ) & " · " & FORMAT ( SELECTEDVALUE ( Dim_Airlines[years_active] ), "#,0" ) & " years active" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: d7593951-5ca3-4834-8533-1cfb2330295f
+
+	measure 'Data Through Label' = "Data through " & FORMAT ( [Last Review Date], "dd mmm yyyy" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: d747fb0f-81ae-4f0e-8f78-03ca1744fa20
+
+	measure 'Min Reviews Caption' = "Ranked on airlines with at least " & [Min Reviews Value] & " matched reviews."
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: 25b5c270-56e0-4d88-b58a-35dc7af73972
+
+	measure 'Executive Narrative' = FORMAT ( [Airlines], "#,0" ) & " airlines (" & FORMAT ( [Active %], "0.0%" ) & " active), " & FORMAT ( [Total Routes], "#,0" ) & " routes and " & FORMAT ( [Total Reviews], "#,0" ) & " reviews. Average rating: " & FORMAT ( [Avg Rating], "0.00" ) & ". Recorded accidents: " & FORMAT ( [Accidents], "#,0" ) & ". Fatalities: " & FORMAT ( [Fatalities], "#,0" ) & "."
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: cc893934-413e-44fc-8a72-acbf58b91558
+
+	measure 'Cutoff Caption' = "Old = before " & FORMAT ( [Cutoff Selected], "mmm yyyy" ) & " · New = " & FORMAT ( [Cutoff Selected], "mmm yyyy" ) & " to " & FORMAT ( [End Selected], "mmm yyyy" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: e246ff70-c364-4cba-aa67-be1c6c9c0066
+
+	measure 'Lens Message' = VAR R = [Total Routes] > 0 VAR V = [Matched Reviews] > 0 VAR S = [Airlines with Safety Record] > 0 RETURN IF ( HASONEVALUE ( Dim_Airlines[airline_id] ), SWITCH ( TRUE (), NOT R && NOT V, "No route data or matched reviews for this airline.", NOT R, "No route data for this airline.", NOT V, "No matched reviews for this airline.", NOT S, "No events recorded for this airline in the safety file." ) )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: 298cc416-6136-4cf6-baba-ff672df5a38b
+
+	measure 'Trend Arrow' = VAR C = [Rating Change] RETURN SWITCH ( TRUE (), C > 0, "▲", C < 0, "▼", "→" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: 08528cdf-9adf-447b-a656-04e525464c16
+
+	measure 'Rating Color' = VAR R = [Avg Rating] RETURN SWITCH ( TRUE (), ISBLANK ( R ), "#808080", R < 5, "#C0392B", R < 7, "#E1A100", "#2E7D6B" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: 8934e427-8a08-4fd7-873e-866d25172be7
+
+	measure 'Risk Color' = VAR A = [Accidents per 1,000 Routes] RETURN SWITCH ( TRUE (), ISBLANK ( A ), "#808080", A <= 5, "#2E7D6B", A <= 20, "#E1A100", "#C0392B" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: 4912d651-5d78-4262-8973-e94e90909650
+
+	measure 'Status Color' = IF ( SELECTEDVALUE ( Dim_Airlines[status] ) = "active", "#2E7D6B", "#808080" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: 95a9c4c3-6cc6-4b2f-8ea9-98722d73c2b6
+
+	measure 'Partial Period Flag' = IF ( SELECTEDVALUE ( Dim_Year[Is Partial Period] ) = TRUE (), "* partial period", "" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: c717be35-94aa-41ae-826f-88d195efac25
+
+	measure 'Validation Color' = IF ( [Validation Errors] = 0, "#2E7D6B", "#C0392B" )
+		formatString: @
+		displayFolder: 14 Titles, labels and conditional formatting
+		lineageTag: 8303eae6-3f20-432f-9c46-b4c8e0aa0078
+
+	measure 'Top N Value' = SELECTEDVALUE ( 'Top N Table'[Value], 10 )
+		formatString: 0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: 9969fc70-5b61-4ff4-9473-ce3612177f17
+
+	measure 'Routes Top N Flag' = IF ( NOT ISBLANK ( [Routes Rank] ) && [Routes Rank] <= [Top N Value], 1, 0 )
+		formatString: 0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: 9c505fb0-a8eb-4991-b027-50b8ae8a892f
+
+	measure 'Lens Value' = SWITCH ( SELECTEDVALUE ( 'Lens Helper'[Lens] ), "Airlines", [Airlines], "Routes", [Total Routes], "Matched Reviews", [Matched Reviews], "Accidents", COALESCE ( [Accidents], 0 ), "Fatalities", COALESCE ( [Fatalities], 0 ) )
+		formatString: #,0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: fd8f7aea-088a-4b99-a066-e1b742373c60
+
+	measure 'Cutoff Color' =
+			
+			VAR D = MAX ( Dim_Date[Date] )
+			VAR C = [Cutoff Selected]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( D ) && NOT ISBLANK ( C ),
+			        IF ( EOMONTH ( D, 0 ) < EOMONTH ( C, 0 ), "#C3CBD9", "#2DD4BF" )
+			    )
+		formatString: @
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: e5008dfe-bb00-4c1b-9ad5-2de4b77f041e
+
+	measure 'Category Color' = VAR S = AVERAGE ( Fact_ReviewScores[Score Real] ) RETURN SWITCH ( TRUE (), ISBLANK ( S ), "#808080", S < 2.6, "#C0392B", S < 2.9, "#E1A100", "#2E7D6B" )
+		formatString: @
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: b8935fc6-e978-4e3e-a494-2768d6d5d2be
+
+	measure 'Change Color' = VAR C = [Rating Change] RETURN SWITCH ( TRUE (), ISBLANK ( C ), "#808080", C > 0, "#2E7D6B", C < 0, "#C0392B", "#808080" )
+		formatString: @
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: ced0f469-b3ff-4698-99f5-ff896cdd84d3
+
+	measure 'Reviews New Rank' = IF ( HASONEVALUE ( Dim_Airlines[airline_id] ) && [Reviews New] > 0, RANKX ( FILTER ( ALLSELECTED ( Dim_Airlines[airline_id] ), [Reviews New] > 0 ), [Reviews New], , DESC ) )
+		formatString: 0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: a6c1ebdb-3a2a-468b-b492-edc8fcf05c69
+
+	measure 'Min Routes Value' = SELECTEDVALUE ( 'Min Routes Table'[Value], 100 )
+		formatString: 0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: 0b68a3b7-c9a3-4668-9764-dd7d360a9c3f
+
+	measure 'In Quadrant' = IF ( [Total Routes] > 0 && [Total Routes] >= [Min Routes Value] && [Has Enough Reviews] = 1, 1, 0 )
+		formatString: 0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: 780a70ed-09e4-4f9a-bfbf-693fdfaa6335
+
+	measure 'Rating Median (Quadrant)' = MEDIANX ( FILTER ( ALLSELECTED ( Dim_Airlines[airline_id] ), [In Quadrant] = 1 && NOT ISBLANK ( [Avg Rating] ) && NOT ISBLANK ( [Accidents per 1,000 Routes] ) ), [Avg Rating] )
+		formatString: 0.00
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: fa597e63-bbb7-4d1a-83fe-f6f704657d4c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rate Median (Quadrant)' = MEDIANX ( FILTER ( ALLSELECTED ( Dim_Airlines[airline_id] ), [In Quadrant] = 1 && NOT ISBLANK ( [Avg Rating] ) && NOT ISBLANK ( [Accidents per 1,000 Routes] ) ), [Accidents per 1,000 Routes] )
+		formatString: 0.00
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: 3619de0c-53f4-47d0-8e13-9e90e1f5b2d3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Quadrant (Min Routes)' = VAR R = [Avg Rating] VAR A = [Accidents per 1,000 Routes] VAR MR = [Rating Median (Quadrant)] VAR MA = [Rate Median (Quadrant)] RETURN IF ( HASONEVALUE ( Dim_Airlines[airline_id] ) && [In Quadrant] = 1 && NOT ISBLANK ( R ) && NOT ISBLANK ( A ) && NOT ISBLANK ( MR ) && NOT ISBLANK ( MA ), SWITCH ( TRUE (), R >= MR && A <= MA, "Star", R >= MR, "Loved but risky", A <= MA, "Safe but disliked", "Watch list" ) )
+		formatString: @
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: e9c68dc3-6cb7-4b04-aa70-2f0e6dcc519f
+
+	measure 'Reviews Mentioning Word' = DISTINCTCOUNTNOBLANK ( Review_Words[review_id] )
+		formatString: #,0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: 210fea8c-66d6-4eec-82e5-b2cc68aac9ea
+
+	measure 'Fatal Flow' = [Accidents]
+		formatString: #,0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: e311129c-d65d-42be-8c96-f314a914bd92
+
+	measure 'Event Share in Status' = DIVIDE ( [Accidents], CALCULATE ( [Accidents], REMOVEFILTERS ( Fact_Accidents[Event Type Label] ) ) )
+		formatString: 0.0%
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: 35620e14-1c68-4636-9743-2a24a4d2f362
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Check Airline Stats' = SUMX ( VALUES ( Dim_Airlines[airline_id] ), ABS ( CALCULATE ( SUM ( Dim_Airlines[routes_n] ) ) - [Total Routes] ) )
+		formatString: 0;-0;0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: e2bb541a-b38b-4d24-ab06-e522dee9f995
+
+	measure 'Distance Band Check' = ```
+			COUNTROWS ( Fact_Routes ) - COUNTROWS ( FILTER ( Fact_Routes, Fact_Routes[distance_band] IN { "<500", "500-1,500", "1,500-3,000", "3,000-6,000", "6,000+", "No distance" } ) )
+			
+			```
+		formatString: 0;-0;0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: b017467b-3d1c-4330-8fb8-e2696d612eae
+
+	measure 'Events Row Count' = COUNTROWS ( Fact_Accidents )
+		formatString: 0
+		lineageTag: 10909aa3-b315-4aa0-b8ff-0fda06948c60
+
+	measure 'Orphan Events' = CALCULATE ( COUNTROWS ( Fact_Accidents ), ISBLANK ( Dim_Airlines[airline_id] ) )
+		formatString: 0
+		lineageTag: 49986407-96d8-4241-b3dd-848e738b5989
+
+	measure 'Coverage Value' =
+			
+			SWITCH ( SELECTEDVALUE ( 'Coverage Helper'[Coverage] ),
+			    "All airlines", [Airlines],
+			    "With routes", [Airlines with Routes],
+			    "With matched reviews", [Airlines with Matched Reviews],
+			    "With safety record", [Airlines with Safety Record],
+			    "Routes + reviews", [Airlines with Routes and Reviews],
+			    "All three", [Airlines with All Three] )
+		formatString: #,0
+		displayFolder: 15 Parameters, helpers and checks
+		lineageTag: 4e31fff3-15ff-4bf8-aba1-09b8d8714ae9
+
+	measure 'Active Route %' = DIVIDE([Routes (Active)] , [Total Routes] , 0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 02 Network (routes, reach, distance)
+		lineageTag: 62e8a021-c451-4273-a841-d1300c23df74
+
+	measure 'Operated %' = 1 - [Codeshare %]
+		lineageTag: 318779ee-317c-4347-ae27-82b4162f89e9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'With Stops %' = 1 - [Non-stop %]
+		lineageTag: 8b01f13d-6420-44af-921a-09a4307b6417
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'N05 Avg Label' = " | avg " & FORMAT ( [Avg Rating], "0.0" )
+		lineageTag: 2145d0fa-a139-4981-8ed3-14ad82871f1f
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: 357caa9c-1778-411a-8371-3521db979946
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = d317679503da4ac0860d5b1926c54813
+
